@@ -1,5 +1,4 @@
 import org.scalacheck.{ Prop, Properties }
-import Prop.*
 
 /**
  * In this example, we represent natural numbers
@@ -26,7 +25,7 @@ object NatFProps extends Properties("NatF"):
     case Zero() extends NatF[T]
     case Succ[T](n: T) extends NatF[T]
 
-  import NatF.{given, *}
+  import NatF.*
   
   /** Declaration of `NatF` as an instance of `Functor`. */
   given exprFunctor: Functor[NatF] with
@@ -55,14 +54,16 @@ object NatFProps extends Properties("NatF"):
    */
   val toIntA: FAlgebra[NatF, Int] =
     case Zero() => 0
-    case Succ(n) if n >= 0 => n + 1
+    case Succ(n) =>
+      require(n >= 0, "A natural number cannot be negative")
+      n + 1
 
   def toInt(n: Nat) = n.cata(toIntA)
 
   // Using the catamorphism, we now can fold the `toInt` algebra into instances.
   // (This is an example of recursion.)
-  property("cata0") = Prop { toInt(zero) == 0 }
-  property("cata3") = Prop { toInt(succ(succ(succ(zero)))) == 3 }
+  val _ = property("cata0") = Prop { toInt(zero) == 0 }
+  val _ = property("cata3") = Prop { toInt(succ(succ(succ(zero)))) == 3 }
 
   // TODO migrate remaining examples from Droste version
 

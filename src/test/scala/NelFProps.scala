@@ -1,5 +1,4 @@
 import org.scalacheck.{ Prop, Properties }
-import Prop.*
 
 object NelFProps extends Properties("NelF"):
 
@@ -27,8 +26,8 @@ object NelFProps extends Properties("NelF"):
   type NelAlgebra[H, R] = NelF[H, R] => R
 
   def lengthAlg[H]: NelAlgebra[H, Int] =
-    case (i, Some(n)) => 1 + n
-    case (i, _)       => 1
+    case (_, Some(n)) => 1 + n
+    case (_, _)       => 1
 
   val sumAlg: NelAlgebra[Int, Int] =
 // This works:
@@ -47,8 +46,8 @@ object NelFProps extends Properties("NelF"):
   println("sumAlg(point(7).tail) = " + sumAlg(point(7).tail.fmap(Function.const(0))))
   println("sum = " + l.cata(sumAlg))
 
-  property("l(1)") = Prop { l.tail._2.get.tail._1 == 2 }
-  property("Nel.length") = Prop { l.cata(lengthAlg) == 3 }
-  property("Nel.sum") = Prop { l.cata(sumAlg) == 6 }
+  val _ = property("l(1)") = Prop { l.tail._2.get.tail._1 == 2 }
+  val _ = property("Nel.length") = Prop { l.cata(lengthAlg) == 3 }
+  val _ = property("Nel.sum") = Prop { l.cata(sumAlg) == 6 }
 
 end NelFProps

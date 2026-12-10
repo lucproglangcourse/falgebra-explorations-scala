@@ -1,5 +1,4 @@
-import org.scalacheck.{ Prop, Properties }
-import Prop.*
+import org.scalacheck.Properties
 
 object TreeFProps extends Properties("TreeF"):
 

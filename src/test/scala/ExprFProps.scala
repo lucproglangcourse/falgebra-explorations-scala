@@ -1,5 +1,4 @@
 import org.scalacheck.{ Prop, Properties }
-import Prop.*
 
 object ExprFProps extends Properties("ExprF"):
 
@@ -14,11 +13,11 @@ object ExprFProps extends Properties("ExprF"):
   // Now we'll add some (recursive) behaviors.
 
   def size(e: Expr): Int = e match
-    case Constant(v) => 1
+    case Constant(_) => 1
     case Plus(es)    => 1 + es.map(size).sum
 
   def height(e: Expr): Int = e match
-    case Constant(v) => 1
+    case Constant(_) => 1
     case Plus(es)    => 1 + es.map(height).max
 
   def evaluate(e: Expr): Int = e match
@@ -39,7 +38,7 @@ object ExprFProps extends Properties("ExprF"):
   // Let's run a quick test.
 
   val e = Plus(List(Constant(5), Constant(3)))
-  property("Expr.evaluate") = Prop { evaluate(e) == 8 }
+  val _ = property("Expr.evaluate") = Prop { evaluate(e) == 8 }
 
   // Next, we'll reorganize the implementations of the behaviors a tiny bit
   // by using auxiliary methods onConstant and onPlus.
@@ -58,7 +57,7 @@ object ExprFProps extends Properties("ExprF"):
       case Constant(v) => onConstant(v)
       case Plus(es)    => onPlus(es.map(height1))
 
-  property("Expr.size1") = Prop { size1(e) == 3 }
+  val _ = property("Expr.size1") = Prop { size1(e) == 3 }
 
   // As we can see, the only difference among these behaviors is the specific onConstant and onPlus implementations!
   // The part where we use map to invoke the behavior recursively on the children is the same.
@@ -70,12 +69,12 @@ object ExprFProps extends Properties("ExprF"):
 
   // Now we can reimplement the behaviors in a much more DRY way:
 
-  def size2(e: Expr): Int = dry(v => 1, rs => 1 + rs.sum)(e)
-  def height2(e: Expr): Int = dry(v => 1, rs => 1 + rs.max)(e)
+  def size2(e: Expr): Int = dry(_ => 1, rs => 1 + rs.sum)(e)
+  def height2(e: Expr): Int = dry(_ => 1, rs => 1 + rs.max)(e)
   def evaluate2(e: Expr): Int = dry(v => v, rs => rs.sum)(e)
   def scale2(factor: Int)(e: Expr): Expr = dry(v => Constant(factor * v), rs => Plus(rs))(e)
 
-  property("Expr.evaluate2") = Prop { evaluate2(e) == 8 }
+  val _ = property("Expr.evaluate2") = Prop { evaluate2(e) == 8 }
 
   // This approach becomes increasingly clumsy if we have more variants because
   // we'll need a separate argument to the dry function for each variant!
@@ -112,11 +111,11 @@ object ExprFProps extends Properties("ExprF"):
   // The following ExprF-algebras provide the behaviors defined earlier minus the recursion.
 
   val sizeAlg: ExprFAlgebra[Int] =
-    case ExprF.Constant(v) => 1
+    case ExprF.Constant(_) => 1
     case ExprF.Plus(es)    => 1 + es.sum
 
   val heightAlg: ExprFAlgebra[Int] =
-    case ExprF.Constant(v) => 1
+    case ExprF.Constant(_) => 1
     case ExprF.Plus(es)    => 1 + es.max
 
   val evaluateAlg: ExprFAlgebra[Int] =
@@ -131,7 +130,7 @@ object ExprFProps extends Properties("ExprF"):
   val e1 = ExprR.plus(List(ExprR.constant(5), ExprR.constant(3)))
   val e2 = ExprR.plus(List(ExprR.constant(10), ExprR.constant(6)))
 
-  property("ExprR.evaluate") = Prop { e1.cata(evaluateAlg) == 8 }
+  val _ = property("ExprR.evaluate") = Prop { e1.cata(evaluateAlg) == 8 }
 
   // The cool thing is that we can make the recursive type (ExprR) parametric in the functor F.
   // Then we'll have to write cata only once, whether the structure is based on ExprF or any other functor.
@@ -152,8 +151,8 @@ object ExprFProps extends Properties("ExprF"):
 
   val e3 = plus(List(constant(5), constant(3)))
 
-  property("ExprFix.evaluate") = Prop { e3.cata(evaluateAlg) == 8 }
-  property("ExprFix.scale1") = Prop { constant(3).cata(scaleAlg(2)) == c6 }
-  property("ExprFix.scale2") = Prop { e3.cata(scaleAlg(2)) == e2 }
+  val _ = property("ExprFix.evaluate") = Prop { e3.cata(evaluateAlg) == 8 }
+  val _ = property("ExprFix.scale1") = Prop { constant(3).cata(scaleAlg(2)) == c6 }
+  val _ = property("ExprFix.scale2") = Prop { e3.cata(scaleAlg(2)) == e2 }
 
 end ExprFProps
