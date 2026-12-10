@@ -15,5 +15,5 @@ scalacOptions ++= Seq(
 ) ++ Option.when(sys.env.contains("CI"))("-Werror")
 
 libraryDependencies ++= Seq(
-  "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test
+  "org.scalameta" %% "munit-scalacheck" % "1.3.6" % Test
 )
