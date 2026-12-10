@@ -1,6 +1,5 @@
-import org.scalacheck.{ Prop, Properties }
-
-object NelFProps extends Properties("NelF"):
+/** Checks access and folds for a nonempty list built with an F-algebra. */
+class NelFProps extends munit.ScalaCheckSuite:
 
   // The cool thing is that we can make the ExprR type parametric in the functor F.
   // Then we'll have to write cata only once, whether the structure is based on NelF or any other functor.
@@ -31,9 +30,10 @@ object NelFProps extends Properties("NelF"):
 
   val sumAlg: NelAlgebra[Int, Int] =
 // This works:
-    (i, t) => t match
-      case Some(s) => i + s
-      case _ => i
+    (i, t) =>
+      t match
+        case Some(s) => i + s
+        case _       => i
 // The following is not working in Scala 3.3.x!?! Compiler error?
 //    case (i, Some(s)) => i + s
 //    case (i, _)       => i
@@ -46,8 +46,11 @@ object NelFProps extends Properties("NelF"):
   println("sumAlg(point(7).tail) = " + sumAlg(point(7).tail.fmap(Function.const(0))))
   println("sum = " + l.cata(sumAlg))
 
-  val _ = property("l(1)") = Prop { l.tail._2.get.tail._1 == 2 }
-  val _ = property("Nel.length") = Prop { l.cata(lengthAlg) == 3 }
-  val _ = property("Nel.sum") = Prop { l.cata(sumAlg) == 6 }
+  test("l(1)"):
+    assertEquals(l.tail._2.get.tail._1, 2)
+  test("Nel.length"):
+    assertEquals(l.cata(lengthAlg), 3)
+  test("Nel.sum"):
+    assertEquals(l.cata(sumAlg), 6)
 
 end NelFProps

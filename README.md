@@ -12,7 +12,7 @@ Basic examples of recursive structures and behaviors based on F-algebras
 
 For pedagogical reasons, these examples use Scala's higher-kinded types directly instead of relying on any third-party libraries for category theory or recursion schemes.
 
-This project also illustrates property-based testing using [ScalaCheck](https://www.scalacheck.org).
+This project also illustrates property-based testing using [ScalaCheck](https://www.scalacheck.org) through MUnit’s `ScalaCheckSuite`.
 
 To run the tests:
 

@@ -1,6 +1,5 @@
-import org.scalacheck.{ Prop, Properties }
-
-object ExprFProps extends Properties("ExprF"):
+/** Checks expression trees implemented with direct recursion and F-algebras. */
+class ExprFProps extends munit.ScalaCheckSuite:
 
   // We'll start with a simplified version of the expressions structure.
 
@@ -35,10 +34,9 @@ object ExprFProps extends Properties("ExprF"):
     case Constant(v) => Constant(factor * v)
     case Plus(es)    => Plus(es.map(scale(factor)))
 
-  // Let's run a quick test.
+  // A sample expression for comparing these implementations.
 
   val e = Plus(List(Constant(5), Constant(3)))
-  val _ = property("Expr.evaluate") = Prop { evaluate(e) == 8 }
 
   // Next, we'll reorganize the implementations of the behaviors a tiny bit
   // by using auxiliary methods onConstant and onPlus.
@@ -57,8 +55,6 @@ object ExprFProps extends Properties("ExprF"):
       case Constant(v) => onConstant(v)
       case Plus(es)    => onPlus(es.map(height1))
 
-  val _ = property("Expr.size1") = Prop { size1(e) == 3 }
-
   // As we can see, the only difference among these behaviors is the specific onConstant and onPlus implementations!
   // The part where we use map to invoke the behavior recursively on the children is the same.
   // So let's factor it out into a function we parameterize by onConstant and onPlus:
@@ -74,8 +70,6 @@ object ExprFProps extends Properties("ExprF"):
   def evaluate2(e: Expr): Int = dry(v => v, rs => rs.sum)(e)
   def scale2(factor: Int)(e: Expr): Expr = dry(v => Constant(factor * v), rs => Plus(rs))(e)
 
-  val _ = property("Expr.evaluate2") = Prop { evaluate2(e) == 8 }
-
   // This approach becomes increasingly clumsy if we have more variants because
   // we'll need a separate argument to the dry function for each variant!
   // So let's make things a bit more systematic by defining a (nonrecursive) structure for
@@ -88,7 +82,7 @@ object ExprFProps extends Properties("ExprF"):
     case Plus(children: List[A]) extends ExprF[A]
     def fmap[B](f: A => B): ExprF[B] = this match
       case Constant(v) => Constant(v) // invariant
-      case Plus(es) => Plus(es.map(f)) // uses List.map - not a recursive call!
+      case Plus(es)    => Plus(es.map(f)) // uses List.map - not a recursive call!
 
   // This type, called an ExprF-algebra, represents the auxiliary functions for a behavior:
 
@@ -130,8 +124,6 @@ object ExprFProps extends Properties("ExprF"):
   val e1 = ExprR.plus(List(ExprR.constant(5), ExprR.constant(3)))
   val e2 = ExprR.plus(List(ExprR.constant(10), ExprR.constant(6)))
 
-  val _ = property("ExprR.evaluate") = Prop { e1.cata(evaluateAlg) == 8 }
-
   // The cool thing is that we can make the recursive type (ExprR) parametric in the functor F.
   // Then we'll have to write cata only once, whether the structure is based on ExprF or any other functor.
   // The building blocks for this approach have already been moved to a common source file.
@@ -151,8 +143,25 @@ object ExprFProps extends Properties("ExprF"):
 
   val e3 = plus(List(constant(5), constant(3)))
 
-  val _ = property("ExprFix.evaluate") = Prop { e3.cata(evaluateAlg) == 8 }
-  val _ = property("ExprFix.scale1") = Prop { constant(3).cata(scaleAlg(2)) == c6 }
-  val _ = property("ExprFix.scale2") = Prop { e3.cata(scaleAlg(2)) == e2 }
+  test("Expr.evaluate"):
+    assertEquals(evaluate(e), 8)
+
+  test("Expr.size1"):
+    assertEquals(size1(e), 3)
+
+  test("Expr.evaluate2"):
+    assertEquals(evaluate2(e), 8)
+
+  test("ExprR.evaluate"):
+    assertEquals(e1.cata(evaluateAlg), 8)
+
+  test("ExprFix.evaluate"):
+    assertEquals(e3.cata(evaluateAlg), 8)
+
+  test("ExprFix.scale1"):
+    assertEquals(constant(3).cata(scaleAlg(2)), c6)
+
+  test("ExprFix.scale2"):
+    assertEquals(e3.cata(scaleAlg(2)), e2)
 
 end ExprFProps

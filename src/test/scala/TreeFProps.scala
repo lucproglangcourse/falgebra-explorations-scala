@@ -1,7 +1,6 @@
-import org.scalacheck.Properties
+/** Provides a place for the tree F-algebra exercise. */
+object TreeFProps:
 
-object TreeFProps extends Properties("TreeF"):
-
-  // TODO define TreeF and Tree to illustrate reuse
+  // TODO define TreeF and Tree to illustrate reuse, then add checks in a ScalaCheckSuite.
 
 end TreeFProps
